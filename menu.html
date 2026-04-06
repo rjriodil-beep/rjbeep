@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu - Tikim Food</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-top: 72px; }
+    /* PAGE HEADER */
+    .page-hdr {
+      background: linear-gradient(135deg, #3D0C02 0%, #7B1818 45%, #C0392B 100%);
+      padding: 70px 56px 56px; text-align: center; position: relative; overflow: hidden;
+    }
+    .page-hdr::after {
+      content: '&#127869;'; position: absolute; right: -20px; bottom: -20px;
+      font-size: 220px; opacity: 0.06; pointer-events: none; animation: float 7s ease-in-out infinite;
+    }
+    .page-hdr h1 { color: #fff; font-size: clamp(1.9rem, 4.5vw, 3rem); margin-bottom: 8px; }
+    .page-hdr h1 em { color: var(--gold); }
+    .page-hdr p { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+    /* CONTROLS */
+    .menu-controls {
+      padding: 36px 56px 0; display: flex; gap: 14px; flex-wrap: wrap;
+      align-items: center; justify-content: space-between;
+      max-width: 1400px; margin: 0 auto;
+    }
+    
+  
+    .search-wrap input {
+      width: 100%; padding: 11px 16px 11px 42px;
+      border: 2px solid #DDD0C0; border-radius: 50px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      background: var(--white); outline: none; transition: border-color var(--tr);
+    }
+    .search-wrap input:focus { border-color: var(--red); }
+    .cat-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-btn {
+      background: var(--white); border: 2px solid #DDD0C0; color: var(--text);
+      padding: 9px 20px; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+      font-weight: 500; font-size: 0.86rem; cursor: pointer; transition: all var(--tr);
+    }
+    .cat-btn:hover, .cat-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .sort-sel {
+      padding: 10px 16px; border: 2px solid #DDD0C0; border-radius: 50px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.86rem;
+      background: var(--white); outline: none; cursor: pointer; color: var(--text);
+      transition: border-color var(--tr);
+    }
+    .sort-sel:focus { border-color: var(--red); }
+    .results-bar { padding: 14px 56px 0; max-width: 1400px; margin: 0 auto; font-size: 0.84rem; color: var(--gray); }
+    .results-bar span { color: var(--red); font-weight: 600; }
+    /* MENU GRID */
+    .menu-body { padding: 22px 56px 80px; max-width: 1400px; margin: 0 auto; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 26px; }
+    .no-results { text-align: center; padding: 80px 0; color: var(--gray); grid-column: 1/-1; }
+    .no-results .ne { font-size: 3.5rem; display: block; margin-bottom: 14px; }
+    /* CARD */
+    .menu-card {
+      background: var(--white); border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); transition: transform var(--tr), box-shadow var(--tr);
+      animation: fadeUp 0.45s ease both; position: relative;
+    }
+    .menu-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .menu-card .card-img { height: 188px; overflow: hidden; background: var(--light); position: relative; }
+    .menu-card .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .menu-card:hover .card-img img { transform: scale(1.07); }
+    .in-cart-badge {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--red); color: #fff; font-size: 0.68rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; display: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .menu-card.in-cart .in-cart-badge { display: block; }
+    .card-body { padding: 18px; }
+    .card-tag {
+      display: inline-block; background: var(--light); color: var(--brown);
+      font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .card-body h3 { font-size: 1.06rem; margin-bottom: 5px; }
+    .card-body p { font-size: 0.83rem; color: var(--gray); line-height: 1.57; margin-bottom: 14px; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-size: 1.16rem; font-weight: 700; color: var(--red); }
+    .qty-ctrl { display: none; align-items: center; gap: 8px; }
+    .menu-card.in-cart .qty-ctrl { display: flex; }
+    .menu-card.in-cart .add-btn { display: none; }
+    .qty-b {
+      background: var(--light); border: none; width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; font-size: 1.05rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--tr), color var(--tr);
+    }
+    .qty-b:hover { background: var(--red); color: #fff; }
+    .qty-n { font-weight: 700; min-width: 22px; text-align: center; font-size: 0.94rem; }
+    .add-btn {
+      background: var(--red); color: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background var(--tr), transform 0.15s; line-height: 1;
+    }
+    .add-btn:hover { background: var(--red-dark); transform: scale(1.12); }
+    @media (max-width: 900px) {
+      .page-hdr { padding: 56px 24px 44px; }
+      .menu-controls { padding: 24px 20px 0; }
+      .results-bar { padding: 12px 20px 0; }
+      .menu-body { padding: 18px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">&#127858; Tikim Food</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html" class="active">Menu</a></li>
+    <li><a href="cart.html">Cart</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions">
+    <a href="login.html" class="btn-outline">Log In</a>
+    <a href="register.html" class="btn-primary">Register</a>
+    <a href="cart.html" class="cart-btn">&#128722; <span class="cart-count">0</span></a>
+  </div>
+</nav>
+
+<div class="profile-bar" id="profile-bar" style="display:none;">
+  <span>&#128075; Kumusta, <strong id="user-display-name"></strong>!</span>
+  <a href="cart.html" class="btn-outline small" style="margin-right:8px;">View Cart</a>
+  <button class="btn-outline small" onclick="handleLogout()">Log Out</button>
+</div>
+
+<div class="page-hdr">
+  <h1>Our <em>Menu</em></h1>
+  <p>26 authentic Filipino dishes &mdash; mains, soups, snacks, desserts &amp; drinks</p>
+</div>
+
+<div class="menu-controls">
+  <div class="search-wrap">
+    <input type="text" id="search-input" placeholder="Hanapin ang pagkain..." oninput="filterMenu()">
+  </div>
+  <div class="cat-row">
+    <button class="cat-btn active" data-cat="all" onclick="setCategory(this)">All</button>
+    <button class="cat-btn" data-cat="mains" onclick="setCategory(this)">Mains</button>
+    <button class="cat-btn" data-cat="soups" onclick="setCategory(this)">Soups</button>
+    <button class="cat-btn" data-cat="snacks" onclick="setCategory(this)">Snacks</button>
+    <button class="cat-btn" data-cat="desserts" onclick="setCategory(this)">Desserts</button>
+    <button class="cat-btn" data-cat="drinks" onclick="setCategory(this)">Drinks</button>
+  </div>
+  <select class="sort-sel" id="sort-sel" onchange="filterMenu()">
+    <option value="default">Sort: Default</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="name">Name: A-Z</option>
+  </select>
+</div>
+
+<div class="results-bar" id="results-bar"></div>
+
+<div class="menu-body">
+  <div class="menu-grid" id="menu-grid"></div>
+</div>
+
+<footer class="footer">
+  <p>&#127858; <strong>Tikim Food</strong> &mdash; Lutong Pinoy, Delivered Fresh</p>
+  <p class="footer-sub">&copy; 2025 Tikim Food. All rights reserved.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+var currentCat = 'all';
+var catLabels = { mains:'Mains', soups:'Soups', snacks:'Snacks', desserts:'Desserts', drinks:'Drinks' };
+
+function setCategory(btn) {
+  var btns = document.querySelectorAll('.cat-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  btn.classList.add('active');
+  currentCat = btn.getAttribute('data-cat');
+  filterMenu();
+}
+
+function filterMenu() {
+  var query = document.getElementById('search-input').value.toLowerCase().trim();
+  var sort = document.getElementById('sort-sel').value;
+  var items = menuItems.slice();
+  if (currentCat !== 'all') {
+    items = items.filter(function(i) { return i.cat === currentCat; });
+  }
+  if (query) {
+    items = items.filter(function(i) {
+      return i.name.toLowerCase().indexOf(query) !== -1 || i.desc.toLowerCase().indexOf(query) !== -1;
+    });
+  }
+  if (sort === 'price-asc') items.sort(function(a,b) { return a.price - b.price; });
+  else if (sort === 'price-desc') items.sort(function(a,b) { return b.price - a.price; });
+  else if (sort === 'name') items.sort(function(a,b) { return a.name.localeCompare(b.name); });
+  renderGrid(items);
+  var rb = document.getElementById('results-bar');
+  rb.innerHTML = 'Showing <span>' + items.length + '</span> item' + (items.length !== 1 ? 's' : '');
+}
+
+function renderGrid(items) {
+  var grid = document.getElementById('menu-grid');
+  var cart = getCart();
+  grid.innerHTML = '';
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="no-results"><span class="ne">&#127869;</span>Walang nahanap. Subukan ang ibang keyword!</div>';
+    return;
+  }
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var cartItem = null;
+    for (var j = 0; j < cart.length; j++) {
+      if (cart[j].id === item.id) { cartItem = cart[j]; break; }
+    }
+    var inCart = cartItem !== null;
+    var qty = cartItem ? cartItem.qty : 0;
+    var card = document.createElement('div');
+    card.className = 'menu-card' + (inCart ? ' in-cart' : '');
+    card.id = 'card-' + item.id;
+    card.style.animationDelay = (i * 0.045) + 's';
+    card.innerHTML =
+      '<div class="card-img">' +
+        '<img src="' + item.img + '" alt="' + item.name + '" loading="lazy">' +
+        '<div class="in-cart-badge">In Cart</div>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<span class="card-tag">' + catLabels[item.cat] + '</span>' +
+        '<h3>' + item.name + '</h3>' +
+        '<p>' + item.desc + '</p>' +
+        '<div class="card-foot">' +
+          '<span class="price">&#8369;' + item.price + '.00</span>' +
+          '<button class="add-btn" onclick="addMenuItem(' + item.id + ')">+</button>' +
+          '<div class="qty-ctrl">' +
+            '<button class="qty-b" onclick="removeMenuItem(' + item.id + ')">&#8722;</button>' +
+            '<span class="qty-n" id="qty-' + item.id + '">' + qty + '</span>' +
+            '<button class="qty-b" onclick="addMenuItem(' + item.id + ')">+</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  }
+}
+
+function addMenuItem(itemId) {
+  addToCart(itemId);
+  refreshCard(itemId);
+}
+
+function removeMenuItem(itemId) {
+  var cart = getCart();
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].id === itemId) {
+      if (cart[i].qty > 1) { cart[i].qty--; }
+      else { cart.splice(i, 1); }
+      break;
+    }
+  }
+  saveCart(cart);
+  updateNavCartCount();
+  refreshCard(itemId);
+}
+
+function refreshCard(itemId) {
+  var cart = getCart();
+  var cartItem = null;
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].id === itemId) { cartItem = cart[i]; break; }
+  }
+  var card = document.getElementById('card-' + itemId);
+  if (!card) return;
+  if (cartItem && cartItem.qty > 0) {
+    card.classList.add('in-cart');
+    var qEl = document.getElementById('qty-' + itemId);
+    if (qEl) qEl.textContent = cartItem.qty;
+  } else {
+    card.classList.remove('in-cart');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  filterMenu();
+});
+</script>
+</body>
+</html>

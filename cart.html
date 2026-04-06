@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - Bahay Kainan</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-top: 72px; }
+    /* PAGE HEADER */
+    .page-hdr {
+      background: linear-gradient(135deg, #3D0C02 0%, #7B1818 45%, #C0392B 100%);
+      padding: 60px 56px 50px; text-align: center; position: relative; overflow: hidden;
+    }
+    .page-hdr::after {
+      content: '&#128722;'; position: absolute; right: -10px; bottom: -20px;
+      font-size: 200px; opacity: 0.06; pointer-events: none; animation: float 7s ease-in-out infinite;
+    }
+    .page-hdr h1 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.8rem); margin-bottom: 8px; }
+    .page-hdr h1 em { color: var(--gold); }
+    .page-hdr p { color: rgba(255,255,255,0.68); font-size: 0.93rem; }
+    /* LAYOUT */
+    .cart-wrap {
+      display: grid; grid-template-columns: 1fr 370px; gap: 28px;
+      max-width: 1180px; margin: 0 auto; padding: 44px 40px 80px; align-items: start;
+    }
+    /* ITEMS PANEL */
+    .items-panel { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .panel-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 26px; border-bottom: 1px solid #EEE0D0;
+    }
+    .panel-top h2 { font-size: 1.22rem; }
+    .panel-top .cnt { color: var(--gray); font-size: 0.84rem; margin-top: 2px; }
+    .clr-btn {
+      background: none; border: 1px solid #DDD0C0; color: var(--gray);
+      padding: 6px 14px; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; cursor: pointer; transition: all var(--tr);
+    }
+    .clr-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+    /* EMPTY */
+    .empty-st { text-align: center; padding: 72px 36px; }
+    .empty-st .ee { font-size: 4.5rem; display: block; margin-bottom: 16px; }
+    .empty-st h3 { font-size: 1.4rem; margin-bottom: 10px; }
+    .empty-st p { color: var(--gray); margin-bottom: 26px; font-size: 0.9rem; }
+    /* ITEM ROW */
+    .item-row {
+      display: grid; grid-template-columns: 80px 1fr auto;
+      gap: 14px; align-items: center; padding: 16px 26px;
+      border-bottom: 1px solid #F5EBE0; transition: background var(--tr);
+      animation: fadeUp 0.35s ease both;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover { background: var(--light); }
+    .item-thumb { width: 80px; height: 80px; border-radius: 14px; overflow: hidden; background: var(--light); flex-shrink: 0; }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-info h3 { font-size: 0.97rem; margin-bottom: 3px; }
+    .item-cat-tag {
+      display: inline-block; background: var(--light); color: var(--brown);
+      font-size: 0.67rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+      margin-bottom: 6px; text-transform: uppercase;
+    }
+    .unit-p { font-size: 0.8rem; color: var(--gray); }
+    .item-ctrl { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .qty-row { display: flex; align-items: center; gap: 9px; }
+    .qb {
+      background: var(--light); border: none; width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; font-size: 1rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--tr), color var(--tr);
+    }
+    .qb:hover { background: var(--red); color: #fff; }
+    .qn { font-weight: 700; font-size: 0.95rem; min-width: 22px; text-align: center; }
+    .itotal { font-size: 1.02rem; font-weight: 700; color: var(--red); }
+    .rm-btn {
+      background: none; border: none; color: var(--gray); cursor: pointer;
+      font-size: 0.78rem; font-family: 'DM Sans', sans-serif; transition: color var(--tr);
+    }
+    .rm-btn:hover { color: var(--red); }
+    .continue-lnk {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--red); font-weight: 600; font-size: 0.86rem;
+      margin: 14px 0 0 0; text-decoration: none;
+    }
+    .continue-lnk:hover { text-decoration: underline; }
+    /* SUMMARY PANEL */
+    .summary-col { display: flex; flex-direction: column; gap: 20px; }
+    .delivery-card, .order-summary {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 22px 26px;
+    }
+    .delivery-card h3, .order-summary h3 {
+      font-size: 1.06rem; margin-bottom: 16px; color: var(--brown);
+    }
+    .delivery-card .form-group { margin-bottom: 13px; }
+    .delivery-card label { font-size: 0.78rem; }
+    .delivery-card input, .delivery-card select { padding: 10px 13px; font-size: 0.86rem; }
+    /* Summary rows */
+    .s-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.88rem; color: var(--gray); margin-bottom: 9px;
+    }
+    .s-row.total {
+      font-size: 1.08rem; color: var(--text); font-weight: 700;
+      padding-top: 12px; border-top: 2px dashed #DDD0C0; margin-top: 9px;
+    }
+    .s-row.total strong { color: var(--red); font-size: 1.22rem; }
+    .promo-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .promo-row input {
+      flex: 1; padding: 10px 13px; border: 2px solid #DDD0C0; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.84rem; outline: none; transition: border-color var(--tr);
+    }
+    .promo-row input:focus { border-color: var(--red); }
+    .promo-row button {
+      background: var(--light); border: 2px solid #DDD0C0; color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; cursor: pointer; font-weight: 600; transition: all var(--tr);
+    }
+    .promo-row button:hover { background: var(--red); color: #fff; border-color: var(--red); }
+    .promo-ok { color: #27ae60; font-size: 0.79rem; margin-bottom: 9px; font-weight: 600; display: none; }
+    .pay-icons { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    .pay-badge {
+      background: var(--light); border: 1px solid #DDD0C0; border-radius: 8px;
+      padding: 5px 10px; font-size: 0.75rem; font-weight: 600; color: var(--brown);
+    }
+    /* SUCCESS OVERLAY */
+    .success-ov {
+      position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; backdrop-filter: blur(6px);
+    }
+    .success-ov.show { display: flex; }
+    .success-card {
+      background: var(--cream); border-radius: 28px; padding: 50px 40px;
+      text-align: center; max-width: 440px; width: 100%;
+      box-shadow: var(--shadow-lg); animation: fadeUp 0.4s ease both;
+    }
+    .success-card .se { font-size: 5rem; margin-bottom: 16px; }
+    .success-card h2 { font-size: 1.9rem; margin-bottom: 12px; }
+    .success-card p { color: var(--gray); line-height: 1.7; font-size: 0.9rem; margin-bottom: 5px; }
+    .success-card .oid { color: var(--red); font-weight: 700; margin: 8px 0 18px; font-size: 0.88rem; }
+    .s-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    @media (max-width: 900px) {
+      .cart-wrap { grid-template-columns: 1fr; padding: 26px 16px 60px; }
+      .page-hdr { padding: 50px 20px 40px; }
+    }
+    @media (max-width: 480px) {
+      .item-row { grid-template-columns: 64px 1fr; }
+      .item-ctrl { grid-column: 1/-1; flex-direction: row; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">&#127858; Tikim Food</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="cart.html" class="active">Cart</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions">
+    <a href="login.html" class="btn-outline">Log In</a>
+    <a href="register.html" class="btn-primary">Register</a>
+    <a href="cart.html" class="cart-btn">&#128722; <span class="cart-count">0</span></a>
+  </div>
+</nav>
+
+<div class="profile-bar" id="profile-bar" style="display:none;">
+  <span>&#128075; Kumusta, <strong id="user-display-name"></strong>!</span>
+  <button class="btn-outline small" onclick="handleLogout()">Log Out</button>
+</div>
+
+<div class="page-hdr">
+  <h1>Your <em>Cart</em></h1>
+  <p>I-review ang iyong order bago mag-checkout</p>
+</div>
+
+<div class="cart-wrap">
+  <!-- LEFT: items -->
+  <div>
+    <div class="items-panel" id="items-panel">
+      <div class="panel-top">
+        <div>
+          <h2>&#128722; Order Items</h2>
+          <div class="cnt" id="item-cnt"></div>
+        </div>
+        <button class="clr-btn" onclick="clearAllCart()">Clear All</button>
+      </div>
+      <div id="items-list"></div>
+    </div>
+    <a href="menu.html" class="continue-lnk">&#8592; Magdagdag pa ng pagkain</a>
+  </div>
+
+  <!-- RIGHT: summary -->
+  <div class="summary-col">
+
+    <div class="delivery-card">
+      <h3>&#128230; Delivery Details</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="d-name" placeholder="Juan dela Cruz">
+      </div>
+      <div class="form-group">
+        <label>Delivery Address</label>
+        <input type="text" id="d-addr" placeholder="House No., Street, Barangay">
+      </div>
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="tel" id="d-phone" placeholder="09XX-XXX-XXXX">
+      </div>
+      <div class="form-group">
+        <label>Special Instructions <span style="color:var(--gray);font-weight:400;">(optional)</span></label>
+        <input type="text" id="d-note" placeholder="e.g. Walang sibuyas please">
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="d-pay" onchange="updateSummary()">
+          <option value="">-- Pumili ng paraan --</option>
+          <option value="cod">&#128181; Cash on Delivery</option>
+          <option value="gcash">&#128241; GCash</option>
+          <option value="maya">&#128241; Maya</option>
+          <option value="card">&#128179; Credit / Debit Card</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="order-summary">
+      <h3>&#129534; Order Summary</h3>
+      <div class="promo-row">
+        <input type="text" id="promo-inp" placeholder="Promo code">
+        <button onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="promo-ok" id="promo-ok"></div>
+      <div class="s-row"><span>Subtotal</span><span id="s-sub">&#8369;0.00</span></div>
+      <div class="s-row"><span>Delivery Fee</span><span id="s-del">&#8369;50.00</span></div>
+      <div class="s-row" id="s-disc-row" style="display:none;"><span>Promo Discount</span><span style="color:#27ae60;" id="s-disc">&#8722;&#8369;0.00</span></div>
+      <div class="s-row total"><span>Total</span><strong id="s-total">&#8369;50.00</strong></div>
+      <button class="btn-primary full-width" id="order-btn" onclick="placeOrder()">Place Order &#128640;</button>
+      <div class="pay-icons">
+        <span class="pay-badge">COD</span>
+        <span class="pay-badge">GCash</span>
+        <span class="pay-badge">Maya</span>
+        <span class="pay-badge">Card</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <p>&#127858; <strong>Tikim Food</strong> &mdash; Lutong Pinoy, Delivered Fresh</p>
+  <p class="footer-sub">&copy; 2025 Tikim Food. All rights reserved.</p>
+</footer>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-ov" id="success-ov">
+  <div class="success-card">
+    <div class="se">&#127881;</div>
+    <h2>Order Placed!</h2>
+    <p>Tinatanggap na ang iyong order. Iluluto na namin ito ngayon!</p>
+    <p class="oid" id="oid-display"></p>
+    <p>Estimated delivery: <strong>30&ndash;45 minutes</strong> &#128666;</p>
+    <div class="s-btns">
+      <a href="menu.html" class="btn-primary" style="text-align:center;padding:14px;">Order More &#127869;</a>
+      <a href="index.html" class="btn-outline" style="text-align:center;padding:12px;">Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+var promoApplied = false;
+var promoAmount  = 0;
+var DELIVERY_FEE = 50;
+var PROMOS = { 'TIKIM30': 30, 'WELCOME20': 20, 'PINOY10': 10 };
+
+function renderCart() {
+  var cart   = getCart();
+  var list   = document.getElementById('items-list');
+  var cntEl  = document.getElementById('item-cnt');
+  var ordBtn = document.getElementById('order-btn');
+  var total  = 0;
+  for (var i = 0; i < cart.length; i++) total += cart[i].qty;
+  cntEl.textContent = total + ' item' + (total !== 1 ? 's' : '');
+
+  if (cart.length === 0) {
+    list.innerHTML =
+      '<div class="empty-st">' +
+        '<span class="ee">&#127869;</span>' +
+        '<h3>Walang laman ang cart!</h3>' +
+        '<p>Pumili ng masarap na Filipino dishes para sa iyong order.</p>' +
+        '<a href="menu.html" class="btn-primary" style="padding:13px 36px;font-size:0.98rem;display:inline-block;">Pumili ng Pagkain &#8594;</a>' +
+      '</div>';
+    if (ordBtn) { ordBtn.disabled = true; ordBtn.style.opacity = '0.5'; }
+  } else {
+    if (ordBtn) { ordBtn.disabled = false; ordBtn.style.opacity = '1'; }
+    list.innerHTML = '';
+    for (var j = 0; j < cart.length; j++) {
+      var item = cart[j];
+      var row  = document.createElement('div');
+      row.className = 'item-row';
+      row.id = 'row-' + item.id;
+      row.style.animationDelay = (j * 0.05) + 's';
+      row.innerHTML =
+        '<div class="item-thumb"><img src="' + item.img + '" alt="' + item.name + '" loading="lazy"></div>' +
+        '<div class="item-info">' +
+          '<span class="item-cat-tag">' + item.cat + '</span>' +
+          '<h3>' + item.name + '</h3>' +
+          '<div class="unit-p">&#8369;' + item.price + '.00 / pc</div>' +
+        '</div>' +
+        '<div class="item-ctrl">' +
+          '<div class="qty-row">' +
+            '<button class="qb" onclick="changeQty(' + item.id + ',-1)">&#8722;</button>' +
+            '<span class="qn" id="qn-' + item.id + '">' + item.qty + '</span>' +
+            '<button class="qb" onclick="changeQty(' + item.id + ',1)">+</button>' +
+          '</div>' +
+          '<div class="itotal" id="it-' + item.id + '">&#8369;' + (item.price * item.qty).toFixed(2) + '</div>' +
+          '<button class="rm-btn" onclick="removeItem(' + item.id + ')">&#128465; Remove</button>' +
+        '</div>';
+      list.appendChild(row);
+    }
+  }
+  updateSummary();
+}
+
+function changeQty(itemId, delta) {
+  var cart = getCart();
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].id === itemId) {
+      cart[i].qty += delta;
+      if (cart[i].qty <= 0) {
+        cart.splice(i, 1);
+        var row = document.getElementById('row-' + itemId);
+        if (row) row.remove();
+        var cartNow = getCart();
+        if (cartNow.length === 0) renderCart();
+      } else {
+        var qEl  = document.getElementById('qn-' + itemId);
+        var tEl  = document.getElementById('it-' + itemId);
+        if (qEl) qEl.textContent = cart[i].qty;
+        if (tEl) tEl.textContent = '&#8369;' + (cart[i].price * cart[i].qty).toFixed(2);
+      }
+      break;
+    }
+  }
+  saveCart(cart);
+  updateNavCartCount();
+  var t = 0; for (var j = 0; j < cart.length; j++) t += cart[j].qty;
+  document.getElementById('item-cnt').textContent = t + ' item' + (t !== 1 ? 's' : '');
+  updateSummary();
+}
+
+function removeItem(itemId) {
+  var cart = getCart();
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].id === itemId) { cart.splice(i, 1); break; }
+  }
+  saveCart(cart);
+  updateNavCartCount();
+  renderCart();
+  showToast('Item removed from cart.');
+}
+
+function clearAllCart() {
+  if (!confirm('Sigurado ka bang i-clear ang lahat ng items?')) return;
+  saveCart([]);
+  updateNavCartCount();
+  renderCart();
+  showToast('Cart cleared!');
+}
+
+function updateSummary() {
+  var cart     = getCart();
+  var subtotal = 0;
+  for (var i = 0; i < cart.length; i++) subtotal += cart[i].price * cart[i].qty;
+  var delFee = subtotal > 0 ? DELIVERY_FEE : 0;
+  var total  = Math.max(0, subtotal + delFee - promoAmount);
+  document.getElementById('s-sub').innerHTML   = '&#8369;' + subtotal.toFixed(2);
+  document.getElementById('s-del').innerHTML   = '&#8369;' + delFee.toFixed(2);
+  document.getElementById('s-total').innerHTML = '&#8369;' + total.toFixed(2);
+}
+
+function applyPromo() {
+  var code = document.getElementById('promo-inp').value.trim().toUpperCase();
+  var okEl = document.getElementById('promo-ok');
+  var dRow = document.getElementById('s-disc-row');
+  var dEl  = document.getElementById('s-disc');
+  if (!PROMOS[code]) { showToast('Invalid promo code. Subukan muli!'); return; }
+  if (promoApplied) { showToast('May na-apply na promo code!'); return; }
+  promoAmount  = PROMOS[code];
+  promoApplied = true;
+  okEl.textContent = '"' + code + '" applied! Makatipid ka ng P' + promoAmount + '!';
+  okEl.style.display = 'block';
+  dRow.style.display = 'flex';
+  dEl.innerHTML = '&#8722;&#8369;' + promoAmount + '.00';
+  updateSummary();
+  showToast('Promo "' + code + '" applied!');
+}
+
+function placeOrder() {
+  var user = getCurrentUser();
+  if (!user) {
+    sessionStorage.setItem('tikim_redirect', 'cart.html');
+    showToast('Mag-login muna para makapag-order!');
+    setTimeout(function() { window.location.href = 'login.html'; }, 1000);
+    return;
+  }
+  var cart = getCart();
+  if (cart.length === 0) { showToast('Walang laman ang cart mo!'); return; }
+
+  var name  = document.getElementById('d-name').value.trim();
+  var addr  = document.getElementById('d-addr').value.trim();
+  var phone = document.getElementById('d-phone').value.trim();
+  var pay   = document.getElementById('d-pay').value;
+
+  if (!name)  { showToast('Ilagay ang iyong pangalan para sa delivery.'); return; }
+  if (!addr)  { showToast('Ilagay ang iyong delivery address.'); return; }
+  if (!phone) { showToast('Ilagay ang iyong contact number.'); return; }
+  if (!pay)   { showToast('Pumili ng paraan ng bayad.'); return; }
+
+  var subtotal = 0;
+  var itemNames = [];
+  for (var i = 0; i < cart.length; i++) {
+    subtotal += cart[i].price * cart[i].qty;
+    itemNames.push(cart[i].qty + 'x ' + cart[i].name);
+  }
+  var delFee = DELIVERY_FEE;
+  var total  = Math.max(0, subtotal + delFee - promoAmount);
+  var orderId = 'TF-' + Date.now().toString(36).toUpperCase();
+
+  var order = {
+    id: orderId, user: user.email, name: name, address: addr, phone: phone,
+    payment: pay, items: itemNames.join(', '), subtotal: subtotal,
+    total: total, date: new Date().toLocaleString('en-PH'), status: 'Preparing'
+  };
+  var orders = [];
+  try { orders = JSON.parse(localStorage.getItem('tikim_orders') || '[]'); } catch(e) {}
+  orders.push(order);
+  localStorage.setItem('tikim_orders', JSON.stringify(orders));
+
+  saveCart([]);
+  updateNavCartCount();
+  promoApplied = false;
+  promoAmount  = 0;
+
+  document.getElementById('oid-display').textContent = 'Order ID: ' + orderId;
+  document.getElementById('success-ov').classList.add('show');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderCart();
+  var user = getCurrentUser();
+  if (user) {
+    var dName  = document.getElementById('d-name');
+    var dPhone = document.getElementById('d-phone');
+    if (dName  && !dName.value)  dName.value  = user.name  || '';
+    if (dPhone && !dPhone.value) dPhone.value = user.phone || '';
+    var actions = document.getElementById('nav-actions');
+    if (actions) {
+      actions.innerHTML = '<a href="cart.html" class="cart-btn">&#128722; <span class="cart-count">0</span></a>';
+    }
+    updateNavCartCount();
+  }
+});
+</script>
+</body>
+</html>

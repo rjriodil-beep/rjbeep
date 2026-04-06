@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bahay Kainan - Authentic Filipino Cuisine</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding-top: 72px; }
+    /* HERO */
+    .hero {
+      min-height: 92vh;
+      background: linear-gradient(135deg, #3D0C02 0%, #7B1818 45%, #C0392B 100%);
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: 80px 80px 80px; position: relative; overflow: hidden;
+    }
+    .hero-decor {
+      position: absolute; right: -40px; bottom: -40px;
+      font-size: 320px; opacity: 0.06; pointer-events: none;
+      animation: float 7s ease-in-out infinite; line-height: 1;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 620px; }
+    .hero-tag {
+      color: var(--gold); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 4px; text-transform: uppercase; margin-bottom: 20px;
+      animation: fadeUp 0.7s ease both;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem); color: #fff; line-height: 1.08;
+      margin-bottom: 20px; animation: fadeUp 0.7s ease 0.12s both;
+    }
+    .hero h1 em { color: var(--gold); }
+    .hero-sub {
+      color: rgba(255,255,255,0.75); font-size: 1.05rem; line-height: 1.75;
+      margin-bottom: 34px; max-width: 460px; animation: fadeUp 0.7s ease 0.22s both;
+    }
+    .hero-btns {
+      display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp 0.7s ease 0.32s both;
+    }
+    .hero-cta {
+      font-size: 1rem; padding: 15px 38px; background: var(--gold);
+      color: var(--brown); font-weight: 700; border-radius: 50px; border: none;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      display: inline-block; transition: background 0.3s;
+    }
+    .hero-cta:hover { background: var(--gold-dark); }
+    .hero-ghost {
+      font-size: 1rem; padding: 13px 34px; background: transparent;
+      color: #fff; border: 2px solid rgba(255,255,255,0.45); border-radius: 50px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600;
+      display: inline-block; transition: all 0.3s;
+    }
+    .hero-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+    .hero-badges {
+      position: absolute; bottom: 40px; right: 72px;
+      display: flex; gap: 10px; animation: fadeUp 0.7s ease 0.44s both;
+    }
+    .badge {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 9px 18px; border-radius: 50px;
+      font-size: 0.82rem; font-weight: 500; backdrop-filter: blur(8px);
+    }
+    /* FEATURES */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--brown); }
+    .feat {
+      padding: 36px 28px; text-align: center; color: #fff;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .feat:last-child { border-right: none; }
+    .feat-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .feat h3 { font-size: 1rem; margin-bottom: 6px; color: var(--gold); font-family: 'DM Sans', sans-serif; font-weight: 600; }
+    .feat p { font-size: 0.84rem; color: rgba(255,255,255,0.62); line-height: 1.6; }
+    /* FEATURED */
+    .featured-sec { padding: 88px 56px; max-width: 1400px; margin: 0 auto; }
+    .sec-head { text-align: center; margin-bottom: 50px; }
+    .sec-head h2 { font-size: 2.6rem; margin-bottom: 10px; }
+    .sec-head p { color: var(--gray); font-size: 0.98rem; }
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 26px; margin-bottom: 40px;
+    }
+    .food-card {
+      background: var(--white); border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); transition: transform var(--tr), box-shadow var(--tr);
+      animation: fadeUp 0.5s ease both;
+    }
+    .food-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .food-card .card-img { height: 185px; overflow: hidden; background: var(--light); }
+    .food-card .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .food-card:hover .card-img img { transform: scale(1.07); }
+    .food-card .card-body { padding: 18px; }
+    .food-card h3 { font-size: 1.05rem; margin-bottom: 5px; }
+    .food-card p { font-size: 0.83rem; color: var(--gray); line-height: 1.55; margin-bottom: 14px; }
+    .card-row { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 1.14rem; font-weight: 700; color: var(--red); }
+    .add-btn {
+      background: var(--red); color: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background var(--tr), transform 0.15s; line-height: 1;
+    }
+    .add-btn:hover { background: var(--red-dark); transform: scale(1.12); }
+    .see-all-wrap { text-align: center; }
+    /* ABOUT */
+    .about-sec {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      padding: 88px 80px; background: var(--brown); color: #fff;
+    }
+    .about-img-wrap { display: flex; align-items: center; justify-content: center; }
+    .about-circle {
+      width: 300px; height: 300px; background: rgba(255,255,255,0.07);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 110px; border: 4px solid rgba(232,168,56,0.35);
+      animation: float 6s ease-in-out infinite;
+    }
+    .about-text h2 { font-size: 2.4rem; margin-bottom: 18px; color: #fff; }
+    .about-text h2 em { color: var(--gold); }
+    .about-text p { color: rgba(255,255,255,0.76); line-height: 1.8; margin-bottom: 14px; font-size: 0.97rem; }
+    .about-stats { display: flex; gap: 36px; margin-top: 30px; }
+    .about-stats div { display: flex; flex-direction: column; gap: 4px; }
+    .about-stats strong { font-size: 1.9rem; font-family: 'Playfair Display', serif; color: var(--gold); }
+    .about-stats span { font-size: 0.79rem; color: rgba(255,255,255,0.52); }
+    /* CONTACT */
+    .contact-sec { padding: 88px 56px; text-align: center; }
+    .contact-sec h2 { font-size: 2.4rem; margin-bottom: 46px; }
+    .contact-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; max-width: 880px; margin: 0 auto; }
+    .contact-card {
+      background: var(--white); border-radius: var(--radius); padding: 26px 14px;
+      display: flex; flex-direction: column; gap: 10px; align-items: center;
+      font-size: 1.9rem; box-shadow: var(--shadow); transition: transform var(--tr);
+    }
+    .contact-card:hover { transform: translateY(-4px); }
+    .contact-card span { font-size: 0.83rem; color: var(--gray); font-family: 'DM Sans', sans-serif; }
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .hero { padding: 80px 24px 60px; }
+      .hero-badges { display: none; }
+      .features { grid-template-columns: 1fr; }
+      .feat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .featured-sec { padding: 60px 20px; }
+      .about-sec { grid-template-columns: 1fr; padding: 60px 24px; text-align: center; }
+      .about-stats { justify-content: center; }
+      .contact-sec { padding: 60px 24px; }
+      .contact-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">&#127858; Tikim Food</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="cart.html">Cart</a></li>
+  </ul>
+  <div class="nav-actions" id="nav-actions">
+    <a href="login.html" class="btn-outline">Log In</a>
+    <a href="register.html" class="btn-primary">Register</a>
+    <a href="cart.html" class="cart-btn">&#128722; <span class="cart-count">0</span></a>
+  </div>
+</nav>
+
+<!-- PROFILE BAR -->
+<div class="profile-bar" id="profile-bar" style="display:none;">
+  <span>&#128075; Kumusta, <strong id="user-display-name"></strong>!</span>
+  <a href="cart.html" class="btn-outline small" style="margin-right:8px;">View Cart</a>
+  <button class="btn-outline small" onclick="handleLogout()">Log Out</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-decor">&#127858;</div>
+  <div class="hero-content">
+    <p class="hero-tag">Authentic &middot; Homemade &middot; Filipino</p>
+    <h1>Tikman ang<br><em>Lutong Pinoy</em></h1>
+    <p class="hero-sub">Fresh, comfort-filled Filipino dishes delivered straight to your door. Order online, kumain nang masaya!</p>
+    <p class="hero-sub">Around Iba Zambales Only</p>
+    <div class="hero-btns">
+      <a href="menu.html" class="hero-cta">Order Now &#127869;</a>
+      <a href="#about" class="hero-ghost">Learn More</a>
+    </div>
+  </div>
+  <div class="hero-badges">
+    <div class="badge">&#127885; Est. 2020</div>
+    <div class="badge">&#127798; 100% Authentic</div>
+    <div class="badge">&#128666; Fast Delivery</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feat"><div class="feat-icon">&#128666;</div><h3>Fast Delivery</h3><p>Get your order in 30-45 minutes, hot and fresh.</p></div>
+  <div class="feat"><div class="feat-icon">&#127858;</div><h3>Luto ng Lola</h3><p>Traditional recipes passed down through generations.</p></div>
+  <div class="feat"><div class="feat-icon">&#127807;</div><h3>Fresh Ingredients</h3><p>Sourced daily from local Filipino markets.</p></div>
+</div>
+
+<!-- FEATURED DISHES -->
+<section class="featured-sec">
+  <div class="sec-head">
+    <h2>Featured <em>Dishes</em></h2>
+    <p>Our customers' most-loved Filipino favorites</p>
+  </div>
+  <div class="feat-grid" id="featured-grid"></div>
+  <div class="see-all-wrap">
+    <a href="menu.html" class="btn-primary" style="font-size:1rem;padding:14px 40px;">See Full Menu &#8594;</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-sec" id="about">
+  <div class="about-img-wrap"><div class="about-circle">&#127858;</div></div>
+  <div class="about-text">
+    <h2>Made with <em>Puso</em></h2>
+    <p>Tikim Food was born from a love for authentic Filipino flavors — the kind Lola used to cook. Every dish is prepared fresh daily using traditional recipes passed down through generations.</p>
+    <p>We believe Filipino food deserves the spotlight — rich, bold, soulful, and unlike anything else in the world.</p>
+    <div class="about-stats">
+      <div><strong>26+</strong><span>Menu Items</span></div>
+      <div><strong>4.9&#9733;</strong><span>Rating</span></div>
+      <div><strong>5K+</strong><span>Customers</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-sec" id="contact">
+  <h2>Get in <em>Touch</em></h2>
+  <div class="contact-grid">
+    <div class="contact-card">&#128205;<span>Zone 1 Iba, Zambales</span></div>
+    <div class="contact-card">&#128222;<span>(09560130671)</span></div>
+    <div class="contact-card">&#128140;<span>tikimfood@email.com</span></div>
+    <div class="contact-card">&#128336;<span>Mon-Sat: 8AM - 8PM</span></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>&#127858; <strong>Tikim Food</strong> &mdash; Lutong Pinoy, Delivered Fresh</p>
+  <p class="footer-sub">&copy; 2025 Tikim Food. All rights reserved.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var featuredIds = [1, 2, 3, 9, 18, 13, 23, 4];
+  var grid = document.getElementById('featured-grid');
+  for (var i = 0; i < featuredIds.length; i++) {
+    var itemId = featuredIds[i];
+    var item = null;
+    for (var j = 0; j < menuItems.length; j++) {
+      if (menuItems[j].id === itemId) { item = menuItems[j]; break; }
+    }
+    if (!item) continue;
+    var card = document.createElement('div');
+    card.className = 'food-card';
+    card.style.animationDelay = (i * 0.07) + 's';
+    card.innerHTML =
+      '<div class="card-img"><img src="' + item.img + '" alt="' + item.name + '" loading="lazy"></div>' +
+      '<div class="card-body">' +
+        '<h3>' + item.name + '</h3>' +
+        '<p>' + item.desc + '</p>' +
+        '<div class="card-row">' +
+          '<span class="price">&#8369;' + item.price + '.00</span>' +
+          '<button class="add-btn" onclick="addToCart(' + item.id + ')">+</button>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  }
+});
+</script>
+</body>
+</html>
